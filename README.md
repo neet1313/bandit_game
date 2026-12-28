@@ -218,5 +218,3 @@ ssh bandit7@bandit.labs.overthewire.org -p 2220
 | `./`          | Refer to the current directory    |
 | `-a`          | Include hidden entries            |
 | `-l`          | Show detailed listing             |
-
-**Note:** I've kept the descriptions brief and corrected the explanation of `cat .` and `cat ./`: both refer to the current directory, but neither displays its contents. Use `ls -la` for that.
