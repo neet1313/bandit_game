@@ -408,3 +408,48 @@ ssh bandit11@bandit.labs.overthewire.org -p 2220
 ```
 
 ---
+
+# Level 11 → Level 12
+
+The password for the next level is stored in the file **data.txt**, where all lowercase (a-z) and uppercase (A-Z) letters have been rotated by 13 positions.
+
+**Command:**
+
+```bash
+cat "$(find / -type f -name "data.txt" -readable 2>/dev/null | grep '11')" | tr 'A-Za-z' 'N-ZA-Mn-za-m'
+```
+
+### 3. Explanation – ROT13
+
+- `tr` – Translates (replaces) characters from one set to another.
+- `'A-Za-z'` – The original character set (uppercase A–Z followed by lowercase a–z).
+- `'N-ZA-Mn-za-m'` – The replacement character set:
+  - `N-ZA-M` – Maps uppercase A–Z to N–Z, A–M.
+  - `n-za-m` – Maps lowercase a–z to n–z, a–m.
+
+**What is ROT13?**
+
+ROT13 rotates each letter by 13 positions in the alphabet.
+
+Example:
+
+| Original | Encoded |
+|---|---|
+| A | N |
+| B | O |
+| C | P |
+| N | A |
+| O | B |
+| Z | M |
+| a | n |
+| b | o |
+
+ROT13 is reversible: applying the same transformation again restores the original text.
+
+### SSH into the next level
+
+```bash
+ssh bandit12@bandit.labs.overthewire.org -p 2220
+```
+
+---
