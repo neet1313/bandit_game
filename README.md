@@ -142,11 +142,6 @@ ls -la /var/lib/dpkg/info/bandit7.password
 ssh bandit7@bandit.labs.overthewire.org -p 2220
 ```
 
-**passowrd:**
-```text
-Bmnnvf82KzQlfxgAI2d1zYbr1u9pr3E3
-```
-
 ---
 
 ## level7 → level8
