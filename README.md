@@ -1,220 +1,384 @@
-# **OverTheWire: Bandit Linux Command Notes**
-# https://overthewire.org/wargames/bandit/bandit0.html
+# OverTheWire Bandit – Linux Notes
 
-## **Level 0 – Login to Bandit**
+## Level 0
 
-**Command:**
-
+**Command(s):**
 ```bash
 ssh bandit0@bandit.labs.overthewire.org -p 2220
 ```
 
-- `ssh`: Connects to a remote machine securely using SSH.
-- `bandit0`: Username of the account.
-- `bandit.labs.overthewire.org`: Remote server hostname.
-- `-p 2220`: Specifies the SSH port.
+---
 
-## **Level 0 → Level 1**
+## Level 0 → Level 1
 
 **Command:**
-
 ```bash
 ssh bandit1@bandit.labs.overthewire.org -p 2220
 ```
-
-\- Connects to the remote server using the `bandit1` account.
-
-## **Level 1 → Level 2**
-
-**Commands:**
-
-```bash
-find /home -type f -name "-"
-```
-
-- `find`: Searches for files and directories.
-- `/home`: Starting search directory.
-- `-type f`: Searches only for regular files.
-- `-name "-"`: Finds files named `-`.
-
-```bash
-cat /home/bandit1/-
-```
-
-- `cat`: Displays the contents of a file.
-- The full path specifies the file named `-`.
 
 ```bash
 ssh bandit2@bandit.labs.overthewire.org -p 2220
 ```
 
-\- Connects using the `bandit2` account.
+**Password:**
+```text
+6y2kwnwK6grgvwvpvLaa2T1cpFEKOhNR
+```
 
-## **Level 2 → Level 3**
+---
 
-**Commands:**
+## Level 1 → Level 2
 
+**Commands used:**
+```bash
+find /home -type f -name "-"
+cat /home/bandit1/-
+```
+
+```bash
+ssh bandit2@bandit.labs.overthewire.org -p 2220
+```
+
+**Password:**
+```text
+PK8fYLZg2hnHSz83plBL1iEPKdD3QToB
+```
+
+---
+
+## Level 2 → Level 3
+
+**Commands used:**
 ```bash
 find /home -type f -name "--spaces in this filename--"
-```
-
-\- Searches `/home` for a regular file with the exact specified name.
-
-```bash
 cat "/home/bandit2/--spaces in this filename--"
 ```
-
-- Displays file contents.
-- Double quotes allow filenames containing spaces to be treated as one argument.
 
 ```bash
 ssh bandit3@bandit.labs.overthewire.org -p 2220
 ```
 
-\- Connects using the `bandit3` account.
+**Password:**
+```text
+7ZZ2LFrykP2zEyvBl4m3clcL7tGYJPME
+```
 
-## **Level 3 → Level 4**
+---
 
-**Commands:**
+## Level 3 → Level 4
 
+**Commands used:**
 ```bash
 find /home -type d -name "inhere"
 ```
-
-- Searches `/home` for a directory named `inhere`.
-- `-type d`: Searches only for directories.
+(To Find inhere directory in home directory)
 
 ```bash
 ls -la
 ```
 
-- `ls`: Lists directory contents.
-- `-l`: Displays detailed information, including permissions and ownership.
-- `-a`: Includes hidden files (files beginning with `.`).
-
 ```bash
 cat ./
 ```
+(Absolute Path) and `cat .` (relative path, means current directory)
 
-\- `./` represents the current directory. However, `cat` cannot display a directory's contents.
-
-```bash
-cat .
+**Password:**
+```text
+xzTXq1rDJQVVAzdv5cHq1TQytTWufAMq
 ```
 
-\- Also refers to the current directory; `cat` cannot read a directory directly.
-
-**SSH connection:**
-
+**SSH:**
 ```bash
 ssh bandit4@bandit.labs.overthewire.org -p 2220
 ```
 
-## **Level 4 → Level 5**
+---
 
-**Command:**
+## Level 4 → Level 5
 
+**Commands used:**
 ```bash
 file ./*
 ```
-
-- `file`: Identifies the type of a file based on its contents.
-- `./*`: Applies the command to all non-hidden entries in the current directory.
-
-**SSH connection:**
+(checks the file type of each file)
 
 ```bash
 ssh bandit5@bandit.labs.overthewire.org -p 2220
 ```
 
-## **Level 5 → Level 6**
+**Password:**
+```text
+6C7h9GD8M6ai5nr7wo1RonrzFjj9yIrG
+```
 
-**Commands:**
+---
 
+## Level 5 → Level 6
+
+**Commands used:**
 ```bash
 find . -size 1033c -ls
 ```
 
-- Searches the current directory and its subdirectories for files of exactly 1033 bytes.
-- `.`: Current directory.
-- `-size 1033c`: File size of 1033 bytes (`c` = bytes).
-- `-ls`: Displays detailed file information.
+(This command shows the file size 1033bytes and lists their permissions
 
-**Size units:**
-
-- `c` = bytes
-- `k` = kilobytes
-- `M` = megabytes
-- `G` = gigabytes
+c-bytes, k-kilobytes, M-megabytes, G-gigabytes)
 
 ```bash
 cat ./maybehere07/.file2
 ```
 
-- Displays the contents of `.file2`.
-- The `.` at the beginning of the filename indicates that it is hidden.
-
-**SSH connection:**
+(Since file2 is a hidden file we can access it with .<hidden-file-name>)
 
 ```bash
 ssh bandit6@bandit.labs.overthewire.org -p 2220
 ```
 
-## **Level 6 → Level 7**
+**Password:**
+```text
+pXa26xhMWaC2SvDotA4r9EgZkulOeSBW
+```
 
-**Commands:**
+---
 
+## level6 → level7
+
+**Commands used:**
 ```bash
 find / -type f -user bandit7 -group bandit6 -readable 2>/dev/null
 ```
 
-- Searches the entire filesystem (`/`) for regular files.
-- `-type f`: Only regular files.
-- `-user bandit7`: Files owned by user `bandit7`.
-- `-group bandit6`: Files belonging to group `bandit6`.
-- `-readable`: Files readable by the current user.
-- `2>/dev/null`: Redirects error messages (standard error, file descriptor 2) to `/dev/null`, hiding them.
+- Chaining specific username and groupname
+- `-readable` to find files with readable permissions.
+- `2>/dev/null` silences error messages by redirecting standard error (2) into /dev/null
 
 ```bash
 cat /var/lib/dpkg/info/bandit7.password
 ```
 
-\- Displays the contents of the specified password file.
-
 ```bash
 ls -la /var/lib/dpkg/info/bandit7.password
 ```
 
-\- Displays detailed information about the file, including its permissions, ownership and size.
-
-**SSH connection:**
+-> Finding permissions of the file bandit.password
 
 ```bash
 ssh bandit7@bandit.labs.overthewire.org -p 2220
 ```
 
-## **Level 7 → Level 8**
+**passowrd:**
+```text
+Bmnnvf82KzQlfxgAI2d1zYbr1u9pr3E3
+```
 
-*Commands not added yet.*
+---
 
-## **Quick Command Revision**
+## level7 → level8
 
-| Command       | Purpose                           |
-| ------------- | --------------------------------- |
-| `ssh`         | Connect to a remote machine       |
-| `find`        | Search for files and directories  |
-| `cat`         | Display file contents             |
-| `ls`          | List directory contents           |
-| `file`        | Identify file types               |
-| `-type f`     | Search regular files              |
-| `-type d`     | Search directories                |
-| `-name`       | Search by filename                |
-| `-size`       | Search by file size               |
-| `-user`       | Filter by file owner              |
-| `-group`      | Filter by group                   |
-| `-readable`   | Find readable files               |
-| `-ls`         | Display detailed file information |
-| `2>/dev/null` | Suppress error messages           |
-| `./`          | Refer to the current directory    |
-| `-a`          | Include hidden entries            |
-| `-l`          | Show detailed listing             |
+The password for the next level is stored in the file data.txt next to the word millionth
+
+**Command 1:**
+```bash
+grep "millionth" /home/bandit7/data.txt --ignore-case
+```
+
+-> Use extended regexes (supports ?, +, {}, (), and |), in case-insensitive mode
+
+**Command 2:**
+```bash
+grep "millionth" /home/bandit7/data.txt  --fixed-strings
+```
+
+-> Search for an exact string (disables regexes)
+
+**SSH:**
+```bash
+ssh bandit8@bandit.labs.overthewire.org -p 2220
+```
+
+**Password:**
+```text
+VR1ljMayciFxbnUokuQmJFw6QC9VKtub
+```
+
+---
+
+# Linux – Piping and Redirection
+
+## 1. Standard Streams
+
+Every Linux command has three standard streams:
+
+- **STDIN (0):** Input received by a command.
+- **STDOUT (1):** Normal output/results.
+- **STDERR (2):** Error messages.
+
+## 2. Redirection
+
+Redirection sends command input/output to or from files.
+
+| Operator | Purpose | Example |
+|---|---|---|
+| `>` | Redirect output (overwrite file) | `ls > files.txt` |
+| `>>` | Append output to file | `date >> files.txt` |
+| `<` | Take input from file | `wc -l < files.txt` |
+| `2>` | Redirect errors to file | `ls xyz 2> errors.txt` |
+| `2>&1` | Redirect errors to STDOUT's destination | `command > output.txt 2>&1` |
+
+**Remember:**
+
+- `>` = Overwrite
+- `>>` = Append
+- `<` = Input from file
+- `2>` = Redirect errors
+- `2>&1` = Redirect STDERR to STDOUT's current destination
+
+## 3. Piping (|)
+
+Connects two or more commands.
+
+Sends the STDOUT of one command directly into the STDIN of another.
+
+No intermediate file is required.
+
+**Example:**
+```bash
+ls | grep ".txt"
+```
+
+**Meaning:** List files → Filter files containing .txt.
+
+**Multiple commands:**
+```bash
+ls | head -3 | tail -1
+```
+
+**Meaning:** List files → Get first 3 lines → Display the last of those 3 lines.
+
+## 4. Combining Piping and Redirection
+
+```bash
+ls | grep ".txt" > textfiles.txt
+```
+
+**Meaning:**
+
+1. List files.
+2. Filter .txt files.
+3. Save results in textfiles.txt.
+
+## 5. Useful Linux Administration Examples
+
+**Find Nginx processes:**
+```bash
+ps aux | grep nginx
+```
+
+**Save disk usage information:**
+```bash
+df -h > disk_usage.txt
+```
+
+**Append SSH service logs to a file:**
+```bash
+journalctl -u ssh >> ssh_logs.txt
+```
+
+**Find configuration files and save error messages:**
+```bash
+find /etc -name "*.conf" 2> errors.txt
+```
+
+## 6. Key Difference
+
+- **Redirection:** Command ↔ File
+- **Piping:** Command ↔ Command
+
+**Quick revision:**
+
+- `>` saves output.
+- `<` supplies input.
+- `|` connects commands.
+- `2>` captures errors.
+- `>>` appends instead of overwriting.
+
+---
+
+## level8 → level9
+
+The password for the next level is stored in the file data.txt and is the only line of text that occurs only once
+
+**Command 1:**
+```bash
+find / -type f -name "data.txt" 2>/dev/null
+```
+
+**Command 2:**
+```bash
+sort /home/bandit8/data.txt | uniq
+```
+
+Display each line once
+
+**Command 3:**
+```bash
+sort /home/bandit8/data.txt | uniq --unique --ignore-case
+```
+OR
+```bash
+sort /home/bandit8/data.txt | uniq -u -i
+```
+
+- Display only unique lines with case insensitivity
+
+**Command 4:**
+```bash
+sort "$(find / -type f -name 'data.txt' -readable 2>/dev/null | sort -r | head -n 1)" | uniq -u -i
+```
+
+**Explanation:**
+
+1. Find readable files named data.txt:
+   ```bash
+   find / -type f -name 'data.txt' -readable
+   ```
+
+2. Suppress error messages:
+   ```bash
+   2>/dev/null
+   ```
+
+3. Sort file paths in descending order:
+   ```bash
+   sort -r
+   ```
+
+4. Select the first result:
+   ```bash
+   head -n 1
+   ```
+
+5. Pass the selected file path to sort:
+   ```bash
+   $(...)
+   ```
+
+6. Sort the file contents:
+   ```bash
+   sort
+   ```
+
+7. Display lines occurring exactly once:
+   ```bash
+   uniq -u
+   ```
+
+**SSH:**
+```bash
+ssh bandit9@bandit.labs.overthewire.org -p 2220
+```
+
+**Password:**
+```text
+EjmOSvuAu7sGAHqHVcBDPirRe9T03kxl
+```
