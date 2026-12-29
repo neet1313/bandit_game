@@ -343,4 +343,33 @@ sort "$(find / -type f -name 'data.txt' -readable 2>/dev/null | sort -r | head -
 ```bash
 ssh bandit9@bandit.labs.overthewire.org -p 2220
 ```
+---
 
+## Level 9 → Level 10
+
+The password for the next level is stored in the file data.txt in one of the few human-readable strings, preceded by several ‘=’ characters.
+
+**Command:**
+
+```bash
+strings "$(find / -type f -name "data.txt" 2>/dev/null | grep '9')" | grep "===" -i
+```
+
+**Explanation:**
+
+1. `find /` – Search the entire filesystem.
+2. `-type f` – Search only for files.
+3. `-name "data.txt"` – Find files named `data.txt`.
+4. `2>/dev/null` – Suppress error messages.
+5. `grep '9'` – Filter file paths containing `9`.
+6. `$(...)` – Pass the resulting file path as an argument.
+7. **`strings` – Extract human-readable strings from the file.**
+8. `grep "===" -i` – Display lines containing `===`, ignoring case.
+
+### **2. SSH into the next level**
+
+```bash
+ssh bandit10@bandit.labs.overthewire.org -p 2220
+```
+
+Enter the password obtained from Level 9.
