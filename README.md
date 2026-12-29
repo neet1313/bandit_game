@@ -372,4 +372,39 @@ strings "$(find / -type f -name "data.txt" 2>/dev/null | grep '9')" | grep "==="
 ssh bandit10@bandit.labs.overthewire.org -p 2220
 ```
 
-Enter the password obtained from Level 9.
+---
+
+## Level 10 → Level 11
+
+The password for the next level is stored in the file data.txt, which contains base64 encoded data
+
+**Command:**
+
+```bash
+base64 --decode "$(find / -type f -name "data.txt" -readable 2>/dev/null | grep '10')"
+```
+
+**Explanation:**
+
+1. `find /` – Search the entire filesystem.
+2. `-type f` – Search only for files.
+3. `-name "data.txt"` – Find files named `data.txt`.
+4. `-readable` – Find only files that are readable.
+5. `2>/dev/null` – Suppress error messages.
+6. `grep '10'` – Filter file paths containing `10`.
+7. `$(...)` – Pass the resulting file path as an argument.
+8. `base64 --decode` – Decode the Base64-encoded contents of the file into readable text.
+
+**General syntax – Decode a file:**
+
+```bash
+base64 --decode path/to/file
+```
+
+### 2. SSH into the next level
+
+```bash
+ssh bandit11@bandit.labs.overthewire.org -p 2220
+```
+
+---
