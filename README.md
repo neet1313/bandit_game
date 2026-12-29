@@ -20,11 +20,6 @@ ssh bandit1@bandit.labs.overthewire.org -p 2220
 ssh bandit2@bandit.labs.overthewire.org -p 2220
 ```
 
-**Password:**
-```text
-6y2kwnwK6grgvwvpvLaa2T1cpFEKOhNR
-```
-
 ---
 
 ## Level 1 → Level 2
@@ -39,10 +34,7 @@ cat /home/bandit1/-
 ssh bandit2@bandit.labs.overthewire.org -p 2220
 ```
 
-**Password:**
-```text
-PK8fYLZg2hnHSz83plBL1iEPKdD3QToB
-```
+
 
 ---
 
@@ -58,10 +50,7 @@ cat "/home/bandit2/--spaces in this filename--"
 ssh bandit3@bandit.labs.overthewire.org -p 2220
 ```
 
-**Password:**
-```text
-7ZZ2LFrykP2zEyvBl4m3clcL7tGYJPME
-```
+
 
 ---
 
@@ -82,10 +71,7 @@ cat ./
 ```
 (Absolute Path) and `cat .` (relative path, means current directory)
 
-**Password:**
-```text
-xzTXq1rDJQVVAzdv5cHq1TQytTWufAMq
-```
+
 
 **SSH:**
 ```bash
@@ -104,11 +90,6 @@ file ./*
 
 ```bash
 ssh bandit5@bandit.labs.overthewire.org -p 2220
-```
-
-**Password:**
-```text
-6C7h9GD8M6ai5nr7wo1RonrzFjj9yIrG
 ```
 
 ---
@@ -132,11 +113,6 @@ cat ./maybehere07/.file2
 
 ```bash
 ssh bandit6@bandit.labs.overthewire.org -p 2220
-```
-
-**Password:**
-```text
-pXa26xhMWaC2SvDotA4r9EgZkulOeSBW
 ```
 
 ---
@@ -194,11 +170,6 @@ grep "millionth" /home/bandit7/data.txt  --fixed-strings
 **SSH:**
 ```bash
 ssh bandit8@bandit.labs.overthewire.org -p 2220
-```
-
-**Password:**
-```text
-VR1ljMayciFxbnUokuQmJFw6QC9VKtub
 ```
 
 ---
@@ -378,7 +349,3 @@ sort "$(find / -type f -name 'data.txt' -readable 2>/dev/null | sort -r | head -
 ssh bandit9@bandit.labs.overthewire.org -p 2220
 ```
 
-**Password:**
-```text
-EjmOSvuAu7sGAHqHVcBDPirRe9T03kxl
-```
