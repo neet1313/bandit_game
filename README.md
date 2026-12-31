@@ -453,3 +453,197 @@ ssh bandit12@bandit.labs.overthewire.org -p 2220
 ```
 
 ---
+
+# Level 12 → Level 13
+
+The password for the next level is stored in the file **data.txt**, which is a hexdump of a file that has been repeatedly compressed.
+
+For this level, it may be useful to create a directory under `/tmp` in which you can work. Use `mkdir` with a hard-to-guess directory name, or better, use `mktemp -d`. Then copy the data file using `cp`, and rename it using `mv`.
+
+## 2. Commands and Explanations
+
+### Command 1: Create a temporary directory
+
+```
+mktemp -d
+```
+
+**Explanation:**
+
+- `mktemp` – Creates a temporary file or directory with a unique name.
+- `-d` – Creates a directory instead of a file.
+
+```
+cd /tmp/tmp.xxxxxx
+```
+
+- `cd` – Changes the current working directory.
+- `/tmp/tmp.xxxxxx` – The temporary directory created by `mktemp -d` (use your actual directory name).
+
+### Command 2: Copy and rename the file
+
+```
+cp ~/data.txt .
+mv data.txt data
+```
+
+**Explanation:**
+
+- `cp` – Copies a file or directory.
+- `~/data.txt` – Source file located in the home directory.
+- `.` – Represents the current directory, which is the destination.
+- `mv` – Moves or renames a file.
+- `mv data.txt data` – Renames `data.txt` to `data`.
+
+### Command 3: Reverse a hexdump
+
+```
+xxd -r data > data
+```
+
+**Explanation:**
+
+- `xxd` – Creates a hexadecimal representation of a file.
+- `-r` – Reverses a hexdump, converting hexadecimal data back into binary.
+- `>` – Redirects command output into a file.
+
+**General syntax:**
+
+```
+xxd -r hexdump_file > output_file
+```
+
+### Command 4: Identify the file format
+
+```
+file data
+```
+
+**Explanation:**
+
+- `file` – Identifies the type and format of a file by examining its contents.
+- It helps determine which decompression or extraction command to use.
+
+### Command 5: Decompress a GZIP file
+
+```
+mv data data.gz
+gzip -d data.gz
+```
+
+**Explanation:**
+
+- `mv data data.gz` – Renames the file with a `.gz` extension.
+- `gzip` – Compresses or decompresses files using the GZIP format.
+- `-d` – Decompresses the file.
+- The decompressed output is normally saved without the `.gz` extension.
+
+**General syntax:**
+
+```
+gzip -d filename.gz
+```
+
+### Command 6: Decompress a BZIP2 file
+
+```
+bzip2 -d data6.bin
+```
+
+**Explanation:**
+
+- `bzip2` – Compresses or decompresses files using the BZIP2 format.
+- `-d` – Decompresses the file.
+- If the filename does not have the `.bz2` extension, the decompressed output is normally saved with `.out` appended.
+
+Example:
+
+```
+bzip2 -d data6.bin
+```
+
+Output:
+
+```
+data6.bin.out
+```
+
+**General syntax:**
+
+```
+bzip2 -d filename.bz2
+```
+
+### Command 7: Extract a TAR archive
+
+```
+tar -xf data5.bin
+```
+
+**Explanation:**
+
+- `tar` – Used to create and extract archive files.
+- `-x` – Extract files from an archive.
+- `-f` – Specifies the archive filename.
+
+**General syntax:**
+
+```
+tar -xf filename
+```
+
+### Command 8: Repeat identification and decompression
+
+First, identify the file:
+
+```
+file data
+```
+
+Depending on the identified format, use the appropriate command:
+
+| File format | Command                 |
+| ----------- | ----------------------- |
+| GZIP        | `gzip -d filename.gz`   |
+| BZIP2       | `bzip2 -d filename.bz2` |
+| TAR         | `tar -xf filename`      |
+
+Repeat this process until the file format is identified as ASCII text.
+
+### Command 9: Display the final password
+
+```
+cat data8
+```
+
+**Explanation:**
+
+- `cat` – Displays the contents of a file in the terminal.
+- `data8` – The final decompressed file containing the password.
+
+## 3. Important Commands to Remember
+
+| Command     | Purpose                                     |
+| ----------- | ------------------------------------------- |
+| `mktemp -d` | Create a uniquely named temporary directory |
+| `cd`        | Change the current directory                |
+| `cp`        | Copy files                                  |
+| `mv`        | Rename or move files                        |
+| `xxd -r`    | Reverse a hexdump into binary data          |
+| `file`      | Identify the file format                    |
+| `gzip -d`   | Decompress GZIP files                       |
+| `bzip2 -d`  | Decompress BZIP2 files                      |
+| `tar -xf`   | Extract TAR archives                        |
+| `cat`       | Display file contents                       |
+
+## 4. Main Technique
+
+The main technique in this level is to repeatedly:
+
+1. Identify the file format using `file`.
+2. Select the appropriate decompression or extraction command.
+3. Repeat until the final file is readable ASCII text.
+
+**Important:** The filename extension does not necessarily indicate the actual file format. Always use `file` to identify the format before choosing the appropriate command.
+
+Correct the in-place hexdump commandClarify the changing filenames between steps
