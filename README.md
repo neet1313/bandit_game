@@ -762,3 +762,7 @@ The displayed output is the password for the next level.
 | `ssh -i` | Authenticate using a specified private SSH key |
 | `cat` | Display file contents |
 
+## 8. References
+
+https://wiki.ubuntu.com/SSH/Transfer_files
+https://wiki.ubuntu.com/SSH/OpenSSH/Keys
