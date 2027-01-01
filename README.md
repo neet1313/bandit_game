@@ -647,3 +647,118 @@ The main technique in this level is to repeatedly:
 **Important:** The filename extension does not necessarily indicate the actual file format. Always use `file` to identify the format before choosing the appropriate command.
 
 Correct the in-place hexdump commandClarify the changing filenames between steps
+
+---
+
+# Bandit Level 13 → Level 14
+
+The password for the next level is not stored in a regular text file. Instead, the home directory contains a private SSH key that can be used to log into the next level.
+
+## 2. Copy the private SSH key to the local machine
+
+**Run this command on your local machine:**
+
+```bash
+scp -P 2220 bandit13@bandit.labs.overthewire.org:/home/bandit13/sshkey.private /home/neet
+```
+
+**Explanation:**
+
+- `scp` – Securely copies files between remote and local machines using SSH.
+- `-P 2220` – Specifies the SSH port of the remote server.
+- `bandit13@bandit.labs.overthewire.org` – Remote username and hostname.
+- `/home/bandit13/sshkey.private` – Location of the private SSH key on the remote machine.
+- `/home/neet` – Destination directory on the local machine.
+
+Enter the password obtained from Level 12 → Level 13 when prompted.
+
+## 3. Check the private key permissions
+
+```bash
+ls -l sshkey.private
+```
+
+Example output:
+
+```text
+-rw-r----- 1 neet neet 2602 Dec 31 14:45 sshkey.private
+```
+
+**Explanation:**
+
+The permission `640` means:
+
+- Owner (`rw-`) – Read and write permissions.
+- Group (`r--`) – Read permission.
+- Others (`---`) – No permissions.
+
+**SSH requires private keys to have restricted permissions. Allowing group members to read the private key is considered insecure.**
+
+This can produce the following warning:
+
+```text
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@         WARNING: UNPROTECTED PRIVATE KEY FILE!          @
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+```
+
+## 4. Change the private key permissions
+
+```bash
+chmod 600 sshkey.private
+```
+
+**Explanation:**
+
+- `chmod` – Changes file permissions.
+- `600` – Gives read and write permissions only to the owner.
+
+Permission breakdown:
+
+| Owner | Group | Others |
+|---|---|---|
+| Read + Write | No permissions | No permissions |
+| `rw-` | `---` | `---` |
+
+This ensures that only the owner can access the private key.
+
+## 5. SSH into Level 14 using the private key
+
+```bash
+ssh -i sshkey.private bandit14@bandit.labs.overthewire.org -p 2220
+```
+
+**Explanation:**
+
+- `ssh` – Establishes a secure connection to a remote machine.
+- `-i sshkey.private` – Specifies the private SSH key used for authentication.
+- `bandit14` – Username of the next level.
+- `-p 2220` – Specifies the SSH port.
+
+Unlike password authentication, SSH uses the private key to authenticate the connection.
+
+## 6. Retrieve the password for Level 14
+
+Once logged into Level 14, execute:
+
+```bash
+cat /etc/bandit_pass/bandit14
+```
+
+**Explanation:**
+
+- `cat` – Displays the contents of a file.
+- `/etc/bandit_pass/bandit14` – Contains the password for Bandit Level 14.
+
+The displayed output is the password for the next level.
+
+## 7. Important Commands to Remember
+
+| Command | Purpose |
+|---|---|
+| `scp -P` | Copy files securely between local and remote machines using a specified port |
+| `ls -l` | Display file permissions and ownership |
+| `chmod 600` | Give read/write permissions only to the owner |
+| `ssh -i` | Authenticate using a specified private SSH key |
+| `cat` | Display file contents |
+
