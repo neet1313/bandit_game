@@ -897,10 +897,12 @@ Your Bandit shell
 
 When Netcat initiates the connection, the operating system automatically assigns it an available ephemeral source port.
 
+```
 Client (Netcat)                 Server (Bandit service)
 
 127.0.0.1:45000  ------------>  127.0.0.1:30000
        Source port                 Destination port
+```
 
 The port 45000 is just an illustrative example.
 Notice that both endpoints have the same IP address, but different ports.
