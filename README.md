@@ -764,5 +764,152 @@ The displayed output is the password for the next level.
 
 ## 8. References
 
-https://wiki.ubuntu.com/SSH/Transfer_files
-https://wiki.ubuntu.com/SSH/OpenSSH/Keys
+- https://wiki.ubuntu.com/SSH/Transfer_files
+- https://wiki.ubuntu.com/SSH/OpenSSH/Keys
+
+---
+
+# Bandit Level 14 → Level 15
+
+The password for the next level can be retrieved by submitting the password of the current level to port **30000** on **localhost**.
+
+## 2. Retrieve the password using Netcat
+
+**Command:**
+
+```
+nc localhost 30000
+```
+
+Enter the current level's password:
+
+```
+xxxxxxxxxxxxxxxxx
+```
+
+**Output:**
+
+```
+Correct!
+xxxxxxxxxxxxxxxxx
+```
+
+The second password is the password for Level 15.
+
+## 3. Netcat (`nc`) – Quick Explanation
+
+`nc` stands for **Netcat**. It is a networking utility that can establish connections and send or receive data over TCP or UDP.
+
+It can operate in two main modes:
+
+| Mode              | Purpose                                               |
+| ----------------- | ----------------------------------------------------- |
+| Listener (server) | Waits for incoming connections on a local port.       |
+| Client            | Connects to a remote IP address or hostname and port. |
+
+### Listener example
+
+```
+nc -l 5000
+```
+
+- `nc` – Start Netcat.
+- `-l` – Listen for incoming connections.
+- `5000` – Local port to listen on.
+
+Netcat waits for an incoming connection.
+
+### Client example
+
+```
+nc 127.0.0.1 5000
+```
+
+- `127.0.0.1` – Destination IP address (localhost).
+- `5000` – Destination port.
+
+Netcat connects to the listening process.
+
+Both sides can now send and receive data.
+
+## 4. TCP vs UDP in Netcat
+
+Netcat supports both TCP and UDP communication.
+
+| TCP                                                       | UDP                                            |
+| --------------------------------------------------------- | ---------------------------------------------- |
+| Connection-oriented                                       | Connectionless                                 |
+| Establishes a connection before application data transfer | Sends datagrams without a TCP-style connection |
+| Reliable and ordered delivery                             | No built-in guarantee of delivery or ordering  |
+| Default protocol in typical Netcat usage                  | Requires `-u`                                  |
+
+**TCP example:**
+
+```
+nc localhost 5000
+```
+
+**UDP example:**
+
+```
+nc -u localhost 5000
+```
+
+Here, `-u` tells Netcat to use UDP instead of TCP.
+
+## 5. What is happening in this Bandit level?
+
+```
+nc localhost 30000
+```
+
+Conceptually:
+
+```
+Your Bandit shell
+       |
+       v
+   Netcat client
+       |
+       v
+ localhost:30000
+       |
+       v
+ Remote service listening on port 30000
+       |
+       v
+ Submit current password
+       |
+       v
+ Server validates password
+       |
+       v
+ Returns next level password
+```
+
+**Important distinction:**
+
+- `localhost` means the same machine on which the command is running.
+- `30000` is the destination port.
+- In this exercise, Netcat acts as a **client**
+- The Bandit service is already listening on port 30000.
+- Using loopback interface ip 127.0.0.1 the Netcat client connects to the destination port 30000 that was already binded to the machine (as it was already listening on that port)
+
+When Netcat initiates the connection, the operating system automatically assigns it an available ephemeral source port.
+
+Client (Netcat)                 Server (Bandit service)
+
+127.0.0.1:45000  ------------>  127.0.0.1:30000
+       Source port                 Destination port
+
+The port 45000 is just an illustrative example.
+Notice that both endpoints have the same IP address, but different ports.
+
+**A client does not have to run on a different physical machine from the server.**
+**You can have two separate processes on the same Linux machine communicating through TCP/IP using the loopback interface.**
+
+## 6. SSH into Level 15 using the password
+
+```bash
+ssh bandit15@bandit.labs.overthewire.org -p 2220
+```
