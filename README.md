@@ -996,14 +996,15 @@ TLS provides:
 
 # Bandit Level 16 → Level 17
 
+## 1. Question / Task
 
 The credentials for the next level can be retrieved by submitting the password of the current level to a port on **localhost in the range 31000 to 32000**.
 
 First, find out which of these ports have a server listening on them. Then find out which of those speak SSL/TLS and which don't.
 
-There is only one server that will give the next credentials. The others will simply send back whatever you send to them.
+There is only one server that will give the next credentials. The others will simply send back to you whatever you send to them.
 
-## 2. Find open ports using Nmap
+## 2. Find open ports using Nmap (Port discovery)
 
 **Command:**
 
@@ -1031,9 +1032,228 @@ PORT      STATE SERVICE
 
 This identifies five open TCP ports.
 
-## 3. Identify the SSL/TLS-enabled port
+**What does OPEN mean in Nmap?**
 
-We need to test the discovered ports to determine which ones support SSL/TLS.
+Nmap sends network probes to the target ports and analyses the responses.
+
+- `open` – Nmap found that a service is accepting TCP connections on that port.
+- `closed` – The target is reachable, but no service is accepting connections on that port.
+- `filtered` – Nmap cannot determine the port state because packets are being blocked or filtered.
+
+Important: Nmap identifies port states externally through network communication. It does not directly inspect the operating system's internal socket table.
+
+## 3. Identify running services and SSL/TLS using Nmap
+
+Now that we know which ports are open, we can use Nmap's service/version detection to identify what is running on them.
+
+**Command:**
+
+```bash
+nmap -sV -p 31046,31518,31691,31790,31960 localhost
+```
+
+**Explanation:**
+
+- `-sV` – Enables service and version detection.
+- `-p` – Specifies the ports to scan.
+- Port numbers – The five previously discovered open ports.
+- `localhost` – Target machine.
+
+**Output:**
+
+```text
+PORT      STATE SERVICE     VERSION
+31046/tcp open  echo
+31518/tcp open  ssl/echo
+31691/tcp open  echo
+31790/tcp open  ssl/unknown
+31960/tcp open  echo
+```
+
+**Understanding the output:**
+
+| Port | Service | Meaning |
+|---|---|---|
+| 31046 | echo | Echo service without detected TLS |
+| 31518 | ssl/echo | TLS-encrypted echo service |
+| 31691 | echo | Echo service without detected TLS |
+| 31790 | ssl/unknown | TLS detected, application service unidentified |
+| 31960 | echo | Echo service without detected TLS |
+
+**Important observations:**
+
+1. `echo` – The service sends back the data received from the client.
+2. `ssl/echo` – The echo service communicates through SSL/TLS.
+3. `ssl/unknown` – Nmap detects SSL/TLS, but cannot identify the application-level service.
+
+Port `31790` is particularly interesting because it supports SSL/TLS but does not behave like a regular echo service.
+
+## 4. Verify socket states using Linux `ss`
+
+Now we want to understand the internal socket state of these ports.
+
+We can use the Linux `ss` command to inspect TCP sockets.
+
+**Command:**
+
+```bash
+ss -tlnp '( sport = :31046 or sport = :31518 or sport = :31691 or sport = :31790 or sport = :31960 )'
+```
+
+**Explanation:**
+
+| Option | Meaning |
+|---|---|
+| `ss` | Displays socket information |
+| `-t` | Show TCP sockets |
+| `-l` | Show listening sockets |
+| `-n` | Display numerical addresses and ports |
+| `-p` | Show associated processes where permitted |
+| `sport` | Filter using the local/source port |
+
+**Expected output in our Bandit environment:**
+
+```text
+State  Recv-Q  Send-Q  Local Address:Port  Peer Address:Port  Process
+```
+
+No matching sockets are displayed.
+
+### Why does `ss` show no output?
+
+Bandit runs our login session inside an isolated container (sandbox).
+
+Think of it this way:
+
+```text
+             Main Host
+    ┌───────────────────────────┐
+    │                           │
+    │  Bandit challenge servers │
+    │  Ports: 31046, 31518...   │
+    │                           │
+    │  ┌─────────────────────┐  │
+    │  │  Your container     │  │
+    │  │                     │  │
+    │  │  Your SSH session   │  │
+    │  │  ss command         │  │
+    │  │                     │  │
+    │  └─────────────────────┘  │
+    │                           │
+    └───────────────────────────┘
+```
+
+- `ss` inspects sockets visible inside your container's network namespace.
+- The challenge services run outside your isolated container.
+- Therefore, `ss` cannot see their listening sockets.
+
+**Remember:**
+
+- Nmap → Tests ports externally through network probes.
+- `ss` → Inspects sockets internally within the visible network namespace.
+
+An empty `ss` result does not mean the ports are closed.
+
+## 5. TCP Socket States – Quick Reference
+
+A socket state describes the current stage of a TCP connection.
+
+| State | Brief explanation |
+|---|---|
+| `LISTEN` | Server is waiting for incoming connections. |
+| `SYN_SENT` | Client has sent a connection request. |
+| `SYN_RECEIVED` | Server has received the connection request and is responding. |
+| `ESTABLISHED` | Connection is established; both sides can exchange data. |
+| `FIN_WAIT_1` | Connection termination has been initiated. |
+| `FIN_WAIT_2` | Waiting for the other side to close its connection. |
+| `CLOSE_WAIT` | Received a termination request; waiting for the local application to close. |
+| `LAST_ACK` | Waiting for acknowledgement of the final FIN. |
+| `TIME_WAIT` | Waiting before the connection is fully closed. |
+| `CLOSED` | No active connection exists. |
+
+### Listener vs Client states
+
+**Server (Listener):**
+
+- `LISTEN` → Waits for incoming connections.
+- `SYN_RECEIVED` → Processes an incoming connection request.
+- `ESTABLISHED` → Connection accepted; data can be exchanged.
+
+**Client:**
+
+- `CLOSED` → No connection yet.
+- `SYN_SENT` → Attempts to connect to the server.
+- `ESTABLISHED` → Connection established; data can be exchanged.
+
+### TCP connectivity diagram
+
+Example: Server listens on port 5000 and client connects to it.
+
+```text
+SERVER (Listener)                 CLIENT
+      |                              |
+      | LISTEN                       | CLOSED
+      |                              |
+      | <---------- SYN -------------| SYN_SENT
+      |                              |
+      | SYN_RECEIVED                 |
+      | ---------- SYN-ACK --------->|
+      |                              |
+      | <----------- ACK ------------|
+      |                              |
+      | ESTABLISHED                  | ESTABLISHED
+      |                              |
+      | <========= DATA ==========>  |
+      |                              |
+```
+
+**Important socket programming functions:**
+
+| Function | Purpose |
+|---|---|
+| `socket()` | Creates a socket. |
+| `bind()` | Associates a socket with a local IP address and port. |
+| `listen()` | Puts a TCP socket into listening mode. |
+| `accept()` | Accepts an incoming client connection. |
+| `connect()` | Initiates a connection from the client. |
+| `send()` / `recv()` | Sends and receives data. |
+
+The server's original listening socket remains available to accept other clients. Once a client connects, the server gets a separate connected socket for communicating with that client.
+
+## 6. Identify the correct SSL/TLS-enabled port
+
+Now we know:
+
+1. Five ports are open.
+2. Some services use SSL/TLS.
+3. Several services are echo services.
+4. We need to find the one service that returns the next credentials rather than echoing our input.
+
+### Test port 31518
+
+**Command:**
+
+```bash
+ncat --ssl localhost 31518
+```
+
+Enter the current level's password:
+
+```text
+kS0Hf0u5HiXFwKMKFqXvPdOTNGGa0X8V
+```
+
+**Output:**
+
+```text
+kS0Hf0u5HiXFwKMKFqXvPdOTNGGa0X8V
+```
+
+The server simply returns the same password we submitted.
+
+This is an echo service, not the correct server.
+
+### Test port 31790
 
 **Command:**
 
@@ -1041,16 +1261,72 @@ We need to test the discovered ports to determine which ones support SSL/TLS.
 ncat --ssl localhost 31790
 ```
 
-Enter the current level's password when prompted.
+Enter the current level's password:
 
-**Explanation:**
+```text
+kS0Hf0u5HiXFwKMKFqXvPdOTNGGa0X8V
+```
+
+**Output:**
+
+```text
+Correct!
+-----BEGIN OPENSSH PRIVATE KEY-----
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+-----END OPENSSH PRIVATE KEY-----
+```
+
+This server returns an OpenSSH private key instead of echoing our input.
+
+**We have found the correct port: 31790.**
+
+## 7. Understanding the Ncat command
+
+```bash
+ncat --ssl localhost 31790
+```
 
 - `ncat` – Network communication utility.
-- `--ssl` – Establish an SSL/TLS encrypted connection.
+- `--ssl` – Establishes an SSL/TLS encrypted connection.
 - `localhost` – Destination machine.
 - `31790` – Destination port.
 
-The server that supports SSL/TLS and provides the next credentials is the correct one.
+In this exercise, Ncat acts as a **client**, connecting to a service that is already listening on the destination port.
+
+The connection looks like this:
+
+```text
+Your Bandit session
+       |
+       v
+ Ncat client
+       |
+       | TCP + TLS
+       |
+       v
+ localhost:31790
+       |
+       v
+ Bandit challenge server
+       |
+       v
+ Validates current password
+       |
+       v
+ Returns SSH private key
+```
+
+## 8. Main Technique to Remember
+
+The main technique in this level is to identify the correct service through multiple stages:
+
+1. **Port discovery:** Use `nmap -p` to find open ports.
+2. **Service identification:** Use `nmap -sV` to identify services and SSL/TLS support.
+3. **Socket inspection:** Use `ss` to understand internal TCP socket states, remembering that container isolation can hide external sockets.
+4. **Connection testing:** Use `ncat --ssl` to connect to TLS-enabled ports.
+5. **Credential retrieval:** Submit the current password and identify the service that returns the SSH private key.
+
+**Key takeaway:** An open port does not automatically tell you what application is running behind it. You need to identify the service, understand its communication protocol, and test its behaviour.
 
 ---
 
