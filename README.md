@@ -1328,6 +1328,8 @@ The main technique in this level is to identify the correct service through mult
 
 **Key takeaway:** An open port does not automatically tell you what application is running behind it. You need to identify the service, understand its communication protocol, and test its behaviour.
 
+## 9. Reference
+- https://www.youtube.com/watch?v=XTVTlEhGS6w
 ---
 
 # **Directory Permissions vs. File Permissions**
