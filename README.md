@@ -1054,3 +1054,54 @@ The server that supports SSL/TLS and provides the next credentials is the correc
 
 ---
 
+# **Directory Permissions vs. File Permissions**
+
+### **1. Regular file**
+
+Permissions control what you can do with the file itself.
+
+- `r` → Read file contents.
+- `w` → Modify file contents.
+- `x` → Execute the file.
+
+### **2. Directory**
+
+Permissions control what you can do with the directory and its entries.
+
+- `r` → List filenames inside the directory.
+- `w` → Create, delete and rename entries.
+- `x` → Traverse the directory and access entries (provided other permissions allow it).
+
+### **3. Example**
+
+```plaintext
+d rwx r-x r-x
+│  │   │   │
+│  │   │   └── Others
+│  │   └────── Group
+│  └────────── Owner
+└───────────── Directory
+```
+
+This means:
+
+| Permission    | Owner | Group | Others |
+| ------------- | ----- | ----- | ------ |
+| Read (`r`)    | Yes   | Yes   | Yes    |
+| Write (`w`)   | Yes   | No    | No     |
+| Execute (`x`) | Yes   | Yes   | Yes    |
+
+**Important:** For directories, `x` means permission to traverse the directory, not execute it like a regular file.
+
+**Practical example:**
+
+```bash
+mkdir test
+chmod 755 test
+```
+
+With `755` permissions:
+
+- **Owner** can list, create, delete and access entries.
+- **Group** can list and access entries, but cannot create or delete entries.
+- **Others** can list and access entries, but cannot create or delete entries.
