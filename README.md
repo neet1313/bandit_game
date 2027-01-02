@@ -992,3 +992,65 @@ TLS provides:
 
 **Key takeaway:** Level 14 used a normal TCP connection, whereas Level 15 requires a TLS-encrypted connection. The `--ssl` option enables TLS support in Ncat.
 
+---
+
+# Bandit Level 16 → Level 17
+
+
+The credentials for the next level can be retrieved by submitting the password of the current level to a port on **localhost in the range 31000 to 32000**.
+
+First, find out which of these ports have a server listening on them. Then find out which of those speak SSL/TLS and which don't.
+
+There is only one server that will give the next credentials. The others will simply send back whatever you send to them.
+
+## 2. Find open ports using Nmap
+
+**Command:**
+
+```bash
+nmap -p 31000-32000 --open localhost
+```
+
+**Explanation:**
+
+- `nmap` – Network scanning tool used to discover hosts, ports and services.
+- `-p 31000-32000` – Scan ports between 31000 and 32000.
+- `--open` – Display only ports that are open.
+- `localhost` – Scan the local machine.
+
+**Output:**
+
+```text
+PORT      STATE SERVICE
+31046/tcp open  unknown
+31518/tcp open  unknown
+31691/tcp open  unknown
+31790/tcp open  unknown
+31960/tcp open  unknown
+```
+
+This identifies five open TCP ports.
+
+## 3. Identify the SSL/TLS-enabled port
+
+We need to test the discovered ports to determine which ones support SSL/TLS.
+
+**Command:**
+
+```bash
+ncat --ssl localhost 31790
+```
+
+Enter the current level's password when prompted.
+
+**Explanation:**
+
+- `ncat` – Network communication utility.
+- `--ssl` – Establish an SSL/TLS encrypted connection.
+- `localhost` – Destination machine.
+- `31790` – Destination port.
+
+The server that supports SSL/TLS and provides the next credentials is the correct one.
+
+---
+
