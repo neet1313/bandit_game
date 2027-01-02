@@ -915,3 +915,80 @@ Notice that both endpoints have the same IP address, but different ports.
 ```bash
 ssh bandit15@bandit.labs.overthewire.org -p 2220
 ```
+
+---
+
+# Bandit Level 15 → Level 16
+
+The password for the next level can be retrieved by submitting the password of the current level to port **30001** on **localhost**, using an SSL/TLS encrypted connection.
+
+## 2. Retrieve the password using Ncat
+
+**Command:**
+
+```bash
+ncat --ssl localhost 30001
+```
+
+Enter the current level's password:
+
+```text
+xxxxxxxxxxxxxxxx
+```
+
+**Output:**
+
+```text
+Correct!
+xxxxxxxxxxxxxxxx
+```
+
+The second password is the password for Level 16.
+
+## 3. Ncat (`ncat`) – Quick Explanation
+
+`ncat` is a networking utility similar to Netcat (`nc`). It can establish network connections and send or receive data.
+
+**Command breakdown:**
+
+- `ncat` – Start Ncat.
+- `--ssl` – Establish an SSL/TLS encrypted connection.
+- `localhost` – Connect to the same machine.
+- `30001` – Destination port.
+
+### What is SSL/TLS?
+
+SSL/TLS provides encryption for communication between a client and a server.
+
+Unlike a normal TCP connection, TLS adds an encryption layer on top of TCP.
+
+**Normal TCP connection:**
+
+```text
+Client  <------ TCP ------>  Server
+             Plain data
+```
+
+**TCP + TLS connection:**
+
+```text
+Client  <------ TCP ------>  Server
+          TLS encryption
+          Encrypted data
+```
+
+TLS provides:
+
+- **Encryption** – Protects data from being read by unauthorized parties.
+- **Authentication** – Helps verify the server's identity using certificates.
+- **Integrity** – Detects unauthorized modifications to transmitted data.
+
+## 4. Important Difference: nc vs ncat --ssl
+
+| Command | Purpose |
+|---|---|
+| `nc localhost 30000` | Establish a normal TCP connection |
+| `ncat --ssl localhost 30001` | Establish a TLS-encrypted connection |
+
+**Key takeaway:** Level 14 used a normal TCP connection, whereas Level 15 requires a TLS-encrypted connection. The `--ssl` option enables TLS support in Ncat.
+
