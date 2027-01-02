@@ -1240,13 +1240,13 @@ ncat --ssl localhost 31518
 Enter the current level's password:
 
 ```text
-kS0Hf0u5HiXFwKMKFqXvPdOTNGGa0X8V
+xxxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
 **Output:**
 
 ```text
-kS0Hf0u5HiXFwKMKFqXvPdOTNGGa0X8V
+xxxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
 The server simply returns the same password we submitted.
@@ -1264,7 +1264,7 @@ ncat --ssl localhost 31790
 Enter the current level's password:
 
 ```text
-kS0Hf0u5HiXFwKMKFqXvPdOTNGGa0X8V
+xxxxxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
 **Output:**
